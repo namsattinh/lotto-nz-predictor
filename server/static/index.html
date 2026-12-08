@@ -63,6 +63,7 @@
   button.mini { background:#223244; color:var(--text); border:1px solid var(--line); border-radius:8px; width:36px; height:36px; font-size:18px; cursor:pointer; }
   .odds { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:8px; }
   .mini.copy { width:auto; padding:0 14px; font-size:15px; }
+  button.mini:disabled { opacity:.35; cursor:default; }
   .legend { margin:4px 0 12px; background:#16222f; border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
   .legend summary { cursor:pointer; color:var(--accent); font-weight:600; }
   .legend table { border-collapse:collapse; margin-top:8px; font-size:14px; }
@@ -128,13 +129,13 @@ const T = {
       Chọn bừa trung bình trúng 0,9/6 số, tức <b>15%</b>.
       Các kỳ gắn nhãn “kiểm thử” được dự đoán lại trên dữ liệu cũ, mỗi kỳ chỉ dùng các kỳ trước nó.
       Chỉ chơi số tiền nhỏ để giải trí.`,
-    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.0",
+    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.1",
     coverTitle: (n, d) => `Bộ ${n} dãy số · kỳ ${d}`,
-    coverAsk: m => `Số dãy muốn mua (1–${m}):`,
+    coverAsk: m => `Số dãy muốn mua (${MINL}–${m}):`,
     copyBtn: n => `📋 Sao chép ${n} dãy số`, copied: "Đã sao chép ✓", copyFail: "Không sao chép được, hãy chọn và sao chép tay",
     copyHead: (d, date) => `Lotto NZ kỳ ${d} (${date})`,
     times: x => `bộ này gấp ${x} lần`,
-    coverIntro: "Dãy 1 và 2 là 2 dãy dự đoán. Từ dãy 3 trở đi là dãy phủ số: chọn ít trùng số với nhau, mỗi dãy một Powerball khác. Mua nhiều dãy không làm từng dãy dễ trúng hơn, chỉ tăng cơ hội có ít nhất 1 dãy trúng giải, đổi lại tốn nhiều tiền hơn. Mặc định 4 dãy vì vé Lotto NZ tối thiểu 4 dãy.",
+    coverIntro: "Dãy 1 và 2 là 2 dãy dự đoán. Từ dãy 3 trở đi là dãy phủ số: chọn ít trùng số với nhau, mỗi dãy một Powerball khác. Mua nhiều dãy không làm từng dãy dễ trúng hơn, chỉ tăng cơ hội có ít nhất 1 dãy trúng giải, đổi lại tốn nhiều tiền hơn. Tối thiểu 4 dãy vì mỗi vé Lotto NZ phải có ít nhất 4 dãy.",
     pAny3: n => n > 1 ? "Có ≥1 dãy trúng giải (≥3 số hoặc Giải 8)" : "Trúng giải (≥3 số hoặc Giải 8)", pAny4: n => n > 1 ? "Có ≥1 dãy trúng ≥4 số" : "Trúng ≥4 số", pOne: "Chỉ mua 1 dãy",
     cost: (n, P) => { const m = Math.max(n, P.min_lines), u = P.lotto + P.powerball;
       return `Chi phí: ${n} dãy × ${money(u)} (Lotto ${money(P.lotto)} + Powerball ${money(P.powerball)}) = ${money(n * u)}`
@@ -181,13 +182,13 @@ costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về l�
       A random pick matches 0.9 of 6 numbers on average, i.e. <b>15%</b>.
       Draws tagged “backtest” were predicted on past data, each using only the draws before it.
       Only play small amounts for fun.`,
-    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.0",
+    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.1",
     coverTitle: (n, d) => `Set of ${n} line${n > 1 ? "s" : ""} · draw ${d}`,
-    coverAsk: m => `Lines you plan to buy (1–${m}):`,
+    coverAsk: m => `Lines you plan to buy (${MINL}–${m}):`,
     copyBtn: n => `📋 Copy ${n} line${n > 1 ? "s" : ""}`, copied: "Copied ✓", copyFail: "Could not copy, please select and copy by hand",
     copyHead: (d, date) => `Lotto NZ draw ${d} (${date})`,
     times: x => `this set is ${x}× higher`,
-    coverIntro: "Lines 1 and 2 are the 2 predicted lines. From line 3 on are coverage lines: they share as few numbers as possible, each with a different Powerball. More lines do not make any single line more likely to win; they only raise the chance that at least one line wins a prize, at a higher cost. Default is 4 because a Lotto NZ ticket needs at least 4 lines.",
+    coverIntro: "Lines 1 and 2 are the 2 predicted lines. From line 3 on are coverage lines: they share as few numbers as possible, each with a different Powerball. More lines do not make any single line more likely to win; they only raise the chance that at least one line wins a prize, at a higher cost. Minimum is 4 because every Lotto NZ ticket needs at least 4 lines.",
     pAny3: n => n > 1 ? "≥1 line wins a prize (≥3 numbers or Div 8)" : "Wins a prize (≥3 numbers or Div 8)", pAny4: n => n > 1 ? "≥1 line matches ≥4 numbers" : "Matches ≥4 numbers", pOne: "Buying just 1 line",
     cost: (n, P) => { const m = Math.max(n, P.min_lines), u = P.lotto + P.powerball;
       return `Cost: ${n} lines × ${money(u)} (Lotto ${money(P.lotto)} + Powerball ${money(P.powerball)}) = ${money(n * u)}`
@@ -239,7 +240,7 @@ P(trúng k số) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square tần suất (p = 0,32), Powerball (p = 0,64), ma trận Markov và tự tương quan đều cho kết quả: các kỳ quay
   <b>ngẫu nhiên và độc lập</b>. Kiểm thử 9 phương pháp trên 841 kỳ cũ: không phương pháp nào trúng nhiều hơn chọn bừa.
   Vì vậy ứng dụng hiển thị tỷ lệ đúng thật để bạn tự kiểm chứng.</p>
-  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v2.0</p>`,
+  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v2.1</p>`,
   en: `<h2>About – Lotto NZ Predictor</h2>
   <p>Created by <b>Johnny_Vu</b>. The server (Oracle VM) downloads NZ Lotto results (6/40 + Bonus + Powerball) since 2010 (1,466+ draws),
   predicts 2 lines for the next draw, locks them, and scores them when the result is published. All computation runs on the server.</p>
@@ -275,7 +276,7 @@ P(match k) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square on frequencies (p = 0.32), Powerball (p = 0.64), the Markov matrix and autocorrelation all show the draws are
   <b>random and independent</b>. A backtest of 9 methods on 841 past draws: none matched more numbers than a random pick.
   That is why the app shows the real accuracy, so you can check it yourself.</p>
-  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v2.0</p>`,
+  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v2.1</p>`,
 };
 
 const $ = s => document.querySelector(s);
@@ -284,10 +285,11 @@ const API = location.pathname.endsWith("/") ? "api/" : location.pathname.split("
 let lang = localStorage.getItem("lang") || "vi";
 if (!T[lang]) lang = "vi";
 let cache = null;
-let coverN = +localStorage.getItem("buyLines") || 4;  // mac dinh 4 = ve toi thieu
+const MINL = 4;  // ve Lotto NZ toi thieu 4 day
+let coverN = Math.max(MINL, +localStorage.getItem("buyLines") || MINL);
 function setCover(v) {
   const max = (cache && cache.sum && cache.sum.cover && cache.sum.cover.max) || 20;
-  coverN = Math.min(max, Math.max(1, parseInt(v, 10) || 1));
+  coverN = Math.min(max, Math.max(MINL, parseInt(v, 10) || MINL));
   localStorage.setItem("buyLines", coverN); render();
 }
 window.setCover = setCover;
@@ -354,8 +356,8 @@ function render() {
     const statBox = (title, x) => `<div class="stat"><div class="k">${title}</div><div class="v">${x ? x.prize_pct + "%" : "–"}</div><div class="k">${x ? t("coverStat")(x) : t("noData")}</div></div>`;
     $("#cover").innerHTML = `<h2>${t("nextTitle")(n.draw, fmtDate(n.date))}</h2>
       <div class="row"><label class="label" for="coverInput">${t("coverAsk")(cv.max)}</label>
-        <input id="coverInput" class="num" type="number" inputmode="numeric" min="1" max="${cv.max}" value="${coverN}" onchange="setCover(this.value)">
-        <button class="mini" onclick="setCover(${coverN} - 1)">−</button><button class="mini" onclick="setCover(${coverN} + 1)">+</button></div>
+        <input id="coverInput" class="num" type="number" inputmode="numeric" min="${MINL}" max="${cv.max}" value="${coverN}" onchange="setCover(this.value)">
+        <button class="mini" onclick="setCover(${coverN} - 1)"${coverN <= MINL ? " disabled" : ""}>−</button><button class="mini" onclick="setCover(${coverN} + 1)">+</button></div>
       ${cv.lines.slice(0, coverN).map((l, i) => `<div class="row"><span class="label">${t("line")} ${i + 1}: ${mName(l.method)}</span>${l.nums.map(x => ball(x)).join("")}${ball(l.pb, "pb")}</div>`).join("")}
       <div class="row"><button class="mini copy" onclick="copyLines()">${t("copyBtn")(coverN)}</button><span id="copyMsg" class="muted"></span></div>
       <div class="muted">${t("pbRange")(n.pb_max)}</div>
