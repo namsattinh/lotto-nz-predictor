@@ -300,7 +300,9 @@ def history(limit: int = 60):
                 continue
             cov = [r for r in allrows if r["hits"] is not None][:predictor.COVER_MAX]  # Day 1, 2 + phu so
             cover = [dict(best=max(r["hits"] for r in cov[:k]),
-                          prizes=sum(1 for r in cov[:k] if r["division"]))
+                          prizes=sum(1 for r in cov[:k] if r["division"]),
+                          divs=sorted([dict(d=r["division"], pb=bool(r["pb_hit"])) for r in cov[:k] if r["division"]],
+                                      key=lambda x: (x["d"], not x["pb"])))
                      for k in range(1, len(cov) + 1)] if cov else None   # cover[k-1] = ket qua khi mua k day
             out.append(dict(draw=t, date=draws[t]["date"], result=draws[t], backtest=bool(rows[0]["backtest"]), cover=cover,
                             lines=[dict(line=r["line"], method=r["method"], nums=list(map(int, r["nums"].split(","))),
