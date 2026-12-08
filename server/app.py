@@ -101,10 +101,11 @@ def make_coverage(draws, target, backtest=False):
                                                ",".join(map(str, nums)), pb, now, int(backtest)))
 
 
-_odds_cache = {}
+_odds_cache = {}  # key: ky + noi dung bo day
 
 
 def cover_odds(target, lines):
+    target = (target, repr(lines))
     if target not in _odds_cache:
         _odds_cache.clear()
         _odds_cache[target] = predictor.coverage_odds(lines, pm=max([14] + [b for _, b in lines]))
@@ -220,7 +221,7 @@ def _stats(rows):
 
 
 def _cover_stats(rows):
-    """Thong ke that cua N day phu so: ty le ky co it nhat 1 day trung giai."""
+    """Thong ke that cua bo N day (Day 1, 2 + phu so): ty le ky co it nhat 1 day trung giai."""
     by = {}
     for r in rows:
         if r["hits"] is not None:
@@ -254,7 +255,9 @@ def summary():
     preds = [p for p in preds if p["line"] <= C0]
     nxt = [p for p in preds if p["target_draw"] == last["draw"] + 1]
     nxt_cover = sorted([p for p in cover_preds if p["target_draw"] == last["draw"] + 1], key=lambda p: p["line"])
-    cover_lines = [(list(map(int, p["nums"].split(","))), p["pb"]) for p in nxt_cover]
+    # Bo day mua = Day 1, Day 2 (du doan) + cac day phu so, tong toi da COVER_MAX
+    buy = (sorted(nxt, key=lambda p: p["line"]) + nxt_cover)[:predictor.COVER_MAX]
+    cover_lines = [(list(map(int, p["nums"].split(","))), p["pb"]) for p in buy]
     stats = {}
     for line in (1, 2):
         done = [p for p in preds if p["line"] == line and p["hits"] is not None]
@@ -269,9 +272,9 @@ def summary():
                          for p in nxt]),
         stats=stats,
         cover=dict(max=predictor.COVER_MAX,
-                   lines=[dict(nums=n, pb=b) for n, b in cover_lines],
+                   lines=[dict(nums=n, pb=b, method=p["method"]) for (n, b), p in zip(cover_lines, buy)],
                    odds=cover_odds(last["draw"] + 1, cover_lines) if cover_lines else None,
-                   stats=_cover_stats(cover_preds)),
+                   stats=_cover_stats(preds + cover_preds)),
         random_baseline=dict(avg_hits=0.9, accuracy_pct=15.0),
         price=PRICE,
         last_check=state["last_check"], last_error=state["last_error"],
@@ -292,7 +295,7 @@ def history(limit: int = 60):
             cov = [r for r in allrows if r["line"] > predictor.COVER_LINE0]
             if not rows:
                 continue
-            cov = [r for r in cov if r["hits"] is not None]
+            cov = [r for r in allrows if r["hits"] is not None][:predictor.COVER_MAX]  # Day 1, 2 + phu so
             cover = [dict(best=max(r["hits"] for r in cov[:k]),
                           prizes=sum(1 for r in cov[:k] if r["division"]))
                      for k in range(1, len(cov) + 1)] if cov else None   # cover[k-1] = ket qua khi mua k day

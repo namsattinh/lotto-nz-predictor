@@ -102,17 +102,17 @@ const T = {
     baseline: b => `Mốc so sánh – chọn bừa: ${b.accuracy_pct}% (TB ${b.avg_hits}/6 số). Cao hơn mốc này một cách bền vững mới là “dự đoán tốt hơn may rủi”.`,
     histTitle: "Lịch sử: Dự đoán – Kết quả – % đúng", draw: "Kỳ", tagBack: "kiểm thử", tagLive: "thật",
     div: d => `Hạng ${d}`,
-    methods: { ensemble: "Mô hình tổng hợp", random_unpopular: "Ngẫu nhiên ít người chọn" },
+    methods: { ensemble: "Mô hình tổng hợp", random_unpopular: "Ngẫu nhiên ít người chọn", cover: "Phủ số" },
     loadErr: "Không tải được dữ liệu", retry: "Thử lại",
     note: `<b>Lưu ý trung thực:</b> mỗi kỳ quay là ngẫu nhiên và độc lập. Mọi bộ số đều có cùng xác suất trúng giải Nhất.
       Chọn bừa trung bình trúng 0,9/6 số, tức <b>15%</b>.
       Các kỳ gắn nhãn “kiểm thử” được dự đoán lại trên dữ liệu cũ, mỗi kỳ chỉ dùng các kỳ trước nó.
       Chỉ chơi số tiền nhỏ để giải trí.`,
-    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.5",
+    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.6",
     coverTitle: (n, d) => `Bộ ${n} dãy số · kỳ ${d}`,
     coverAsk: m => `Số dãy muốn mua (1–${m}):`,
     times: x => `bộ này gấp ${x} lần`,
-    coverIntro: "Nhập số dãy bạn định mua. Nếu nhiều hơn 1 dãy, các dãy được xếp ít trùng số nhau nhất (6 dãy đầu không trùng số nào), mỗi dãy một Powerball khác nhau. Cách này không làm từng dãy dễ trúng hơn, nhưng tăng cơ hội có ít nhất 1 dãy trúng giải, đổi lại phải mua nhiều dãy hơn.",
+    coverIntro: "Dãy 1 và 2 là 2 dãy dự đoán. Từ dãy 3 trở đi là dãy phủ số: chọn ít trùng số với nhau, mỗi dãy một Powerball khác. Mua nhiều dãy không làm từng dãy dễ trúng hơn, chỉ tăng cơ hội có ít nhất 1 dãy trúng giải, đổi lại tốn nhiều tiền hơn. Mặc định 4 dãy vì vé Lotto NZ tối thiểu 4 dãy.",
     pAny3: n => n > 1 ? "Có ≥1 dãy trúng giải (≥3 số hoặc Giải 8)" : "Trúng giải (≥3 số hoặc Giải 8)", pAny4: n => n > 1 ? "Có ≥1 dãy trúng ≥4 số" : "Trúng ≥4 số", pOne: "Chỉ mua 1 dãy",
     cost: (n, P) => { const m = Math.max(n, P.min_lines), u = P.lotto + P.powerball;
       return `Chi phí: ${n} dãy × ${money(u)} (Lotto ${money(P.lotto)} + Powerball ${money(P.powerball)}) = ${money(n * u)}`
@@ -138,17 +138,17 @@ costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về l�
     baseline: b => `Baseline – random pick: ${b.accuracy_pct}% (avg ${b.avg_hits}/6). Only a sustained result above this would mean “better than luck”.`,
     histTitle: "History: Prediction – Result – % correct", draw: "Draw", tagBack: "backtest", tagLive: "live",
     div: d => `Division ${d}`,
-    methods: { ensemble: "Ensemble model", random_unpopular: "Random, less-picked" },
+    methods: { ensemble: "Ensemble model", random_unpopular: "Random, less-picked", cover: "Coverage" },
     loadErr: "Could not load data", retry: "Retry",
     note: `<b>Honest note:</b> every draw is random and independent. Every combination has the same chance of winning the jackpot.
       A random pick matches 0.9 of 6 numbers on average, i.e. <b>15%</b>.
       Draws tagged “backtest” were predicted on past data, each using only the draws before it.
       Only play small amounts for fun.`,
-    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.5",
+    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.6",
     coverTitle: (n, d) => `Set of ${n} line${n > 1 ? "s" : ""} · draw ${d}`,
     coverAsk: m => `Lines you plan to buy (1–${m}):`,
     times: x => `this set is ${x}× higher`,
-    coverIntro: "Enter how many lines you plan to buy. With more than 1 line, the lines share as few numbers as possible (the first 6 lines share none), each with a different Powerball. This does not make any single line more likely to win, but it raises the chance that at least one line wins a prize, at the cost of buying more lines.",
+    coverIntro: "Lines 1 and 2 are the 2 predicted lines. From line 3 on are coverage lines: they share as few numbers as possible, each with a different Powerball. More lines do not make any single line more likely to win; they only raise the chance that at least one line wins a prize, at a higher cost. Default is 4 because a Lotto NZ ticket needs at least 4 lines.",
     pAny3: n => n > 1 ? "≥1 line wins a prize (≥3 numbers or Div 8)" : "Wins a prize (≥3 numbers or Div 8)", pAny4: n => n > 1 ? "≥1 line matches ≥4 numbers" : "Matches ≥4 numbers", pOne: "Buying just 1 line",
     cost: (n, P) => { const m = Math.max(n, P.min_lines), u = P.lotto + P.powerball;
       return `Cost: ${n} lines × ${money(u)} (Lotto ${money(P.lotto)} + Powerball ${money(P.powerball)}) = ${money(n * u)}`
@@ -199,7 +199,7 @@ P(trúng k số) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square tần suất (p = 0,32), Powerball (p = 0,64), ma trận Markov và tự tương quan đều cho kết quả: các kỳ quay
   <b>ngẫu nhiên và độc lập</b>. Kiểm thử 9 phương pháp trên 841 kỳ cũ: không phương pháp nào trúng nhiều hơn chọn bừa.
   Vì vậy ứng dụng hiển thị tỷ lệ đúng thật để bạn tự kiểm chứng.</p>
-  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.5</p>`,
+  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.6</p>`,
   en: `<h2>About – Lotto NZ Predictor</h2>
   <p>Created by <b>Johnny_Vu</b>. The server (Oracle VM) downloads NZ Lotto results (6/40 + Bonus + Powerball) since 2010 (1,466+ draws),
   predicts 2 lines for the next draw, locks them, and scores them when the result is published. All computation runs on the server.</p>
@@ -235,7 +235,7 @@ P(match k) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square on frequencies (p = 0.32), Powerball (p = 0.64), the Markov matrix and autocorrelation all show the draws are
   <b>random and independent</b>. A backtest of 9 methods on 841 past draws: none matched more numbers than a random pick.
   That is why the app shows the real accuracy, so you can check it yourself.</p>
-  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.5</p>`,
+  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.6</p>`,
 };
 
 const $ = s => document.querySelector(s);
@@ -244,11 +244,11 @@ const API = location.pathname.endsWith("/") ? "api/" : location.pathname.split("
 let lang = localStorage.getItem("lang") || "vi";
 if (!T[lang]) lang = "vi";
 let cache = null;
-let coverN = +localStorage.getItem("coverLines") || 1;
+let coverN = +localStorage.getItem("buyLines") || 4;  // mac dinh 4 = ve toi thieu
 function setCover(v) {
   const max = (cache && cache.sum && cache.sum.cover && cache.sum.cover.max) || 20;
   coverN = Math.min(max, Math.max(1, parseInt(v, 10) || 1));
-  localStorage.setItem("coverLines", coverN); render();
+  localStorage.setItem("buyLines", coverN); render();
 }
 window.setCover = setCover;
 const t = k => T[lang][k];
@@ -292,29 +292,27 @@ function render() {
   $("#meta").innerHTML = t("meta")(sum.total_draws, when) + (sum.last_error ? ` · <span class="err">${t("errorLabel")}: ${sum.last_error}</span>` : "");
 
   const n = sum.next;
-  $("#next").innerHTML = `<h2>${t("nextTitle")(n.draw, fmtDate(n.date))}</h2>` + (n.lines.length ? n.lines.map(l =>
-    `<div class="row"><span class="label">${t("line")} ${l.line}: ${mName(l.method)}</span>${l.nums.map(x => ball(x)).join("")}${ball(l.pb, "pb")}</div>`).join("")
-    : `<div class="muted">${t("computing")}</div>`) + `<div class="muted">${t("pbRange")(n.pb_max)}</div>`;
-
+  $("#next").style.display = "none";
   const cv = sum.cover;
   if (cv && cv.lines.length) {
-    const o = cv.odds[coverN], st = cv.stats[coverN];
+    const o = cv.odds[coverN] || cv.odds[cv.lines.length], st = cv.stats[coverN];
     const statBox = (title, x) => `<div class="stat"><div class="k">${title}</div><div class="v">${x ? x.prize_pct + "%" : "–"}</div><div class="k">${x ? t("coverStat")(x) : t("noData")}</div></div>`;
-    $("#cover").innerHTML = `<h2>${t("coverTitle")(coverN, n.draw)}</h2>
+    $("#cover").innerHTML = `<h2>${t("nextTitle")(n.draw, fmtDate(n.date))}</h2>
       <div class="row"><label class="label" for="coverInput">${t("coverAsk")(cv.max)}</label>
         <input id="coverInput" class="num" type="number" inputmode="numeric" min="1" max="${cv.max}" value="${coverN}" onchange="setCover(this.value)">
         <button class="mini" onclick="setCover(${coverN} - 1)">−</button><button class="mini" onclick="setCover(${coverN} + 1)">+</button></div>
-      <div class="muted">${t("coverIntro")}</div>
-      ${cv.lines.slice(0, coverN).map((l, i) => `<div class="row"><span class="label">${t("line")} ${i + 1}</span>${l.nums.map(x => ball(x, "sm")).join("")}${ball(l.pb, "sm pb")}</div>`).join("")}
+      ${cv.lines.slice(0, coverN).map((l, i) => `<div class="row"><span class="label">${t("line")} ${i + 1}: ${mName(l.method)}</span>${l.nums.map(x => ball(x)).join("")}${ball(l.pb, "pb")}</div>`).join("")}
+      <div class="muted">${t("pbRange")(n.pb_max)}</div>
       <div class="odds">
         <div class="stat"><div class="k">${t("pAny3")(coverN)}</div><div class="v">${o.p_ge3}%</div><div class="k">${t("sims")}</div></div>
         <div class="stat"><div class="k">${t("pAny4")(coverN)}</div><div class="v">${o.p_ge4}%</div></div>
         ${coverN > 1 ? `<div class="stat"><div class="k">${t("pOne")}</div><div class="v">${cv.odds[1].p_ge3}%</div><div class="k">${t("times")((o.p_ge3 / cv.odds[1].p_ge3).toFixed(1))}</div></div>` : ""}
       </div>
       <div style="margin-top:8px"><b>${t("cost")(coverN, sum.price || PRICE0)}</b><div class="muted">${t("priceNote")((sum.price || PRICE0).checked)} ${t("costNote")}</div></div>
+      <div class="muted" style="margin-top:6px">${t("coverIntro")}</div>
       <div style="margin-top:10px" class="k"><b>${t("coverReal")}</b></div>
       <div class="grid" style="margin-top:6px">${statBox(t("live"), st.live)}${statBox(t("backtest"), st.backtest)}</div>`;
-  } else { $("#cover").innerHTML = ""; }
+  } else { $("#next").style.display = ""; $("#next").innerHTML = `<h2>${t("nextTitle")(n.draw, fmtDate(n.date))}</h2><div class="muted">${t("computing")}</div>`; $("#cover").innerHTML = ""; }
 
   const L = sum.latest;
   $("#latest").innerHTML = `<h2>${t("latestTitle")(L.draw, fmtDate(L.date))}</h2><div class="row">${L.nums.map(x => ball(x)).join("")}
