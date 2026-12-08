@@ -63,6 +63,11 @@
   button.mini { background:#223244; color:var(--text); border:1px solid var(--line); border-radius:8px; width:36px; height:36px; font-size:18px; cursor:pointer; }
   .odds { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:8px; }
   .mini.copy { width:auto; padding:0 14px; font-size:15px; }
+  .legend { margin:4px 0 12px; background:#16222f; border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .legend summary { cursor:pointer; color:var(--accent); font-weight:600; }
+  .legend table { border-collapse:collapse; margin-top:8px; font-size:14px; }
+  .legend td { padding:5px 8px 5px 0; vertical-align:middle; }
+  .legend td:first-child { white-space:nowrap; text-align:center; }
   .cov-hist { color:var(--muted); font-size:12px; margin-top:2px; }
 </style>
 </head>
@@ -101,6 +106,20 @@ const T = {
     noData: "chưa có dữ liệu",
     statLine: s => `${s.count} kỳ · TB ${s.avg_hits}/6 số · Powerball đúng ${s.pb_hit_pct}% · trúng giải ${s.prizes} lần`,
     baseline: b => `Mốc so sánh – chọn bừa: ${b.accuracy_pct}% (TB ${b.avg_hits}/6 số). Cao hơn mốc này một cách bền vững mới là “dự đoán tốt hơn may rủi”.`,
+    legendTitle: "ℹ️ Giải thích màu sắc (bấm để xem)",
+    legend: b => [
+      [b("9", "sm"), "Hàng <b>Kết quả</b>: 6 số chính đã xổ"],
+      [b("10", "sm bonus"), "Viền vàng: số <b>Bonus</b> (chỉ có tác dụng khi trúng ≥3 số chính, hoặc Giải 8: 2 số + Bonus + Powerball)"],
+      [b("8", "sm pb"), "Đỏ tươi: <b>Powerball</b> (ở hàng Dãy: Powerball dự đoán <b>trúng</b>)"],
+      [b("32", "sm hit"), "Xanh lá: số dự đoán <b>trúng</b> số chính"],
+      [b("12", "sm"), "Xám: số dự đoán <b>không trúng</b>"],
+      [b("3", "sm pb miss"), "Đỏ sẫm mờ: Powerball dự đoán <b>không trúng</b>"],
+      ['<span class="pct good">1/6 = 16.7%</span>', "Nền xanh: số trúng / 6, cao hơn mức may rủi trung bình 15%"],
+      ['<span class="pct">0/6 = 0%</span>', "Nền xám: bằng hoặc thấp hơn mức may rủi"],
+      ['<span class="prize">🏆</span>', "Dãy trúng giải và hạng giải (Hạng 1–8)"],
+      ['<span class="tag">kiểm thử</span>', "Kỳ cũ được tính lại để thử phương pháp, không phải dự đoán làm trước khi xổ. Kỳ <b>thật</b> là dự đoán thật, khóa trước khi xổ"],
+      ["", "Dòng <b>“Bộ N dãy”</b>: nếu kỳ đó mua N dãy (theo số bạn nhập ở trên: Dãy 1, 2 và các dãy phủ số) thì dãy tốt nhất trúng mấy số và có bao nhiêu dãy trúng giải"],
+    ],
     histTitle: "Lịch sử: Dự đoán – Kết quả – % đúng", draw: "Kỳ", tagBack: "kiểm thử", tagLive: "thật",
     div: d => `Hạng ${d}`,
     methods: { ensemble: "Mô hình tổng hợp", random_unpopular: "Ngẫu nhiên ít người chọn", cover: "Phủ số" },
@@ -109,7 +128,7 @@ const T = {
       Chọn bừa trung bình trúng 0,9/6 số, tức <b>15%</b>.
       Các kỳ gắn nhãn “kiểm thử” được dự đoán lại trên dữ liệu cũ, mỗi kỳ chỉ dùng các kỳ trước nó.
       Chỉ chơi số tiền nhỏ để giải trí.`,
-    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.8",
+    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.9",
     coverTitle: (n, d) => `Bộ ${n} dãy số · kỳ ${d}`,
     coverAsk: m => `Số dãy muốn mua (1–${m}):`,
     copyBtn: n => `📋 Sao chép ${n} dãy số`, copied: "Đã sao chép ✓", copyFail: "Không sao chép được, hãy chọn và sao chép tay",
@@ -139,6 +158,20 @@ costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về l�
     noData: "no data yet",
     statLine: s => `${s.count} draws · avg ${s.avg_hits}/6 · Powerball correct ${s.pb_hit_pct}% · prizes ${s.prizes}`,
     baseline: b => `Baseline – random pick: ${b.accuracy_pct}% (avg ${b.avg_hits}/6). Only a sustained result above this would mean “better than luck”.`,
+    legendTitle: "ℹ️ What the colours mean (tap to open)",
+    legend: b => [
+      [b("9", "sm"), "<b>Result</b> row: the 6 main numbers drawn"],
+      [b("10", "sm bonus"), "Yellow ring: the <b>Bonus</b> number (only counts with ≥3 main numbers, or Division 8: 2 + Bonus + Powerball)"],
+      [b("8", "sm pb"), "Bright red: <b>Powerball</b> (on a Line row: the predicted Powerball <b>matched</b>)"],
+      [b("32", "sm hit"), "Green: predicted number that <b>matched</b> a main number"],
+      [b("12", "sm"), "Grey: predicted number that <b>did not match</b>"],
+      [b("3", "sm pb miss"), "Dark faded red: predicted Powerball <b>did not match</b>"],
+      ['<span class="pct good">1/6 = 16.7%</span>', "Green box: matches / 6, above the 15% luck average"],
+      ['<span class="pct">0/6 = 0%</span>', "Grey box: at or below the luck average"],
+      ['<span class="prize">🏆</span>', "The line won a prize, with its division (1–8)"],
+      ['<span class="tag">backtest</span>', "Past draw recomputed to test the method, not a prediction made before the draw. <b>live</b> draws are real predictions, locked before the draw"],
+      ["", "<b>“Set of N”</b> line: if you had bought N lines that draw (the number you entered above: lines 1, 2 and coverage lines), the best line's matches and how many lines won a prize"],
+    ],
     histTitle: "History: Prediction – Result – % correct", draw: "Draw", tagBack: "backtest", tagLive: "live",
     div: d => `Division ${d}`,
     methods: { ensemble: "Ensemble model", random_unpopular: "Random, less-picked", cover: "Coverage" },
@@ -147,7 +180,7 @@ costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về l�
       A random pick matches 0.9 of 6 numbers on average, i.e. <b>15%</b>.
       Draws tagged “backtest” were predicted on past data, each using only the draws before it.
       Only play small amounts for fun.`,
-    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.8",
+    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.9",
     coverTitle: (n, d) => `Set of ${n} line${n > 1 ? "s" : ""} · draw ${d}`,
     coverAsk: m => `Lines you plan to buy (1–${m}):`,
     copyBtn: n => `📋 Copy ${n} line${n > 1 ? "s" : ""}`, copied: "Copied ✓", copyFail: "Could not copy, please select and copy by hand",
@@ -204,7 +237,7 @@ P(trúng k số) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square tần suất (p = 0,32), Powerball (p = 0,64), ma trận Markov và tự tương quan đều cho kết quả: các kỳ quay
   <b>ngẫu nhiên và độc lập</b>. Kiểm thử 9 phương pháp trên 841 kỳ cũ: không phương pháp nào trúng nhiều hơn chọn bừa.
   Vì vậy ứng dụng hiển thị tỷ lệ đúng thật để bạn tự kiểm chứng.</p>
-  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.8</p>`,
+  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.9</p>`,
   en: `<h2>About – Lotto NZ Predictor</h2>
   <p>Created by <b>Johnny_Vu</b>. The server (Oracle VM) downloads NZ Lotto results (6/40 + Bonus + Powerball) since 2010 (1,466+ draws),
   predicts 2 lines for the next draw, locks them, and scores them when the result is published. All computation runs on the server.</p>
@@ -240,7 +273,7 @@ P(match k) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square on frequencies (p = 0.32), Powerball (p = 0.64), the Markov matrix and autocorrelation all show the draws are
   <b>random and independent</b>. A backtest of 9 methods on 841 past draws: none matched more numbers than a random pick.
   That is why the app shows the real accuracy, so you can check it yourself.</p>
-  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.8</p>`,
+  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.9</p>`,
 };
 
 const $ = s => document.querySelector(s);
@@ -344,7 +377,9 @@ function render() {
       ${statBlock(t("live"), s.live)}${statBlock(t("backtest"), s.backtest)}</div></div>`;
   }).join("") + `<div class="muted">${t("baseline")(sum.random_baseline)}</div>`;
 
-  $("#history").innerHTML = `<h2>${t("histTitle")}</h2>` + hist.map(h => {
+  const legend = `<details class="legend"><summary>${t("legendTitle")}</summary><table>${t("legend")(ball).map(([k, v]) =>
+    `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table></details>`;
+  $("#history").innerHTML = `<h2>${t("histTitle")}</h2>` + legend + hist.map(h => {
     const r = h.result;
     return `<div class="hist-item">
       <div><b>${t("draw")} ${h.draw}</b> · ${fmtDate(h.date)}${h.backtest ? `<span class="tag">${t("tagBack")}</span>` : `<span class="tag live">${t("tagLive")}</span>`}</div>
