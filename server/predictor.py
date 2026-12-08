@@ -92,11 +92,17 @@ DIVISIONS = [  # (so trung, can bonus) -> hang giai Lotto NZ (1..7)
 ]
 
 
+DIV8_FROM = "2026-09-13"  # tu ngay nay Lotto NZ them Giai 8 Powerball: 2 so + Bonus + Powerball
+
+
 def evaluate(nums, pb, draw):
     hits = len(set(nums) & set(draw["nums"]))
     bonus = draw["bonus"] in nums
+    pb_hit = pb == draw["pb"]
     div = next((name for h, nb, name in DIVISIONS if hits == h and (bonus or not nb)), None)
-    return hits, int(bonus), int(pb == draw["pb"]), div
+    if div is None and hits == 2 and bonus and pb_hit and str(draw.get("date", "")) >= DIV8_FROM:
+        div = 8
+    return hits, int(bonus), int(pb_hit), div
 
 
 # ---------------- N day phu so (coverage) ----------------
@@ -139,17 +145,24 @@ def coverage_lines(draws, seed, n=COVER_MAX):
     return [(l, int(pbs[i % pm])) for i, l in enumerate(lines)]
 
 
-def coverage_odds(lines, sims=200_000, seed=1):
-    """Mo phong Monte Carlo cho k = 1..len(lines): xac suat it nhat 1 trong k day dau
-    trung >=3 so chinh (muc giai thap nhat theo cach app tinh) va >=4 so chinh."""
+def coverage_odds(lines, sims=200_000, seed=1, pm=14):
+    """Mo phong Monte Carlo cho k = 1..len(lines): xac suat it nhat 1 trong k day dau trung giai
+    (>=3 so chinh, hoac Giai 8: 2 so + Bonus + Powerball) va trung >=4 so chinh."""
     rng = np.random.default_rng(seed)
-    draw = np.argsort(rng.random((sims, 40)), axis=1)[:, :6] + 1
+    perm = np.argsort(rng.random((sims, 40)), axis=1)
+    draw, bonus = perm[:, :6] + 1, perm[:, 6] + 1
+    pbs = rng.integers(1, pm + 1, sims)
     main = np.zeros((sims, 41), np.int8)
     np.put_along_axis(main, draw, 1, axis=1)
     Lm = np.zeros((len(lines), 41), np.int8)
     for i, (nums, _) in enumerate(lines):
         Lm[i, nums] = 1
-    best = np.maximum.accumulate(main.astype(np.int16) @ Lm.T.astype(np.int16), axis=1)  # sims x k
-    return {k: dict(p_ge3=round(float((best[:, k - 1] >= 3).mean()) * 100, 2),
+    hits = main.astype(np.int16) @ Lm.T.astype(np.int16)                       # sims x k
+    bon = Lm[:, bonus].T.astype(bool)                                         # bonus nam trong day
+    pbh = pbs[:, None] == np.array([b for _, b in lines])[None, :]
+    prize = (hits >= 3) | ((hits == 2) & bon & pbh)
+    anyp = np.logical_or.accumulate(prize, axis=1)
+    best = np.maximum.accumulate(hits, axis=1)
+    return {k: dict(p_ge3=round(float(anyp[:, k - 1].mean()) * 100, 2),
                     p_ge4=round(float((best[:, k - 1] >= 4).mean()) * 100, 3))
             for k in range(1, len(lines) + 1)}

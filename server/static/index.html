@@ -86,6 +86,8 @@
 </main>
 <footer id="footer"></footer>
 <script>
+const money = x => "$" + (Math.round(x * 100) / 100).toFixed(2);
+const PRICE0 = { lotto: 0.7, powerball: 0.8, min_lines: 4, checked: "2026-12-08" };
 const T = {
   vi: {
     title: "Lotto NZ – Dự đoán & Kiểm chứng", about: "Giới thiệu", loading: "Đang tải…",
@@ -106,13 +108,18 @@ const T = {
       Chọn bừa trung bình trúng 0,9/6 số, tức <b>15%</b>.
       Các kỳ gắn nhãn “kiểm thử” được dự đoán lại trên dữ liệu cũ, mỗi kỳ chỉ dùng các kỳ trước nó.
       Chỉ chơi số tiền nhỏ để giải trí.`,
-    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.4",
+    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.5",
     coverTitle: (n, d) => `Bộ ${n} dãy số · kỳ ${d}`,
     coverAsk: m => `Số dãy muốn mua (1–${m}):`,
     times: x => `bộ này gấp ${x} lần`,
     coverIntro: "Nhập số dãy bạn định mua. Nếu nhiều hơn 1 dãy, các dãy được xếp ít trùng số nhau nhất (6 dãy đầu không trùng số nào), mỗi dãy một Powerball khác nhau. Cách này không làm từng dãy dễ trúng hơn, nhưng tăng cơ hội có ít nhất 1 dãy trúng giải, đổi lại phải mua nhiều dãy hơn.",
-    pAny3: n => n > 1 ? "Có ≥1 dãy trúng ≥3 số (trúng giải)" : "Trúng ≥3 số (trúng giải)", pAny4: n => n > 1 ? "Có ≥1 dãy trúng ≥4 số" : "Trúng ≥4 số", pOne: "Chỉ mua 1 dãy",
-    cost: n => `Chi phí: ${n} × giá 1 dãy`, costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về lâu dài, mua nhiều dãy thì tiền lỗ cũng tăng theo.",
+    pAny3: n => n > 1 ? "Có ≥1 dãy trúng giải (≥3 số hoặc Giải 8)" : "Trúng giải (≥3 số hoặc Giải 8)", pAny4: n => n > 1 ? "Có ≥1 dãy trúng ≥4 số" : "Trúng ≥4 số", pOne: "Chỉ mua 1 dãy",
+    cost: (n, P) => { const m = Math.max(n, P.min_lines), u = P.lotto + P.powerball;
+      return `Chi phí: ${n} dãy × ${money(u)} (Lotto ${money(P.lotto)} + Powerball ${money(P.powerball)}) = ${money(n * u)}`
+        + (n < P.min_lines ? ` · Mỗi vé phải có tối thiểu ${P.min_lines} dãy, nên vé thực tế là ${m} dãy = <u>${money(m * u)}</u>` : "")
+        + ` · Chỉ chơi Lotto (không Powerball): ${money(m * P.lotto)}`; },
+    priceNote: d => `Giá NZD theo Lotto NZ, kiểm tra ngày ${d}. Giải 8 (2 số + Bonus + Powerball) chỉ có khi chơi Powerball.`,
+costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về lâu dài, mua nhiều dãy thì tiền lỗ cũng tăng theo.",
     coverReal: "Đối chiếu thực tế (tỷ lệ kỳ có ít nhất 1 dãy trúng giải)",
     coverStat: s => `${s.prize_pct}% (${s.prizes}/${s.count} kỳ) · dãy tốt nhất TB ${s.avg_best}/6 số`,
     covHist: (n, c) => `Bộ ${n} dãy: dãy tốt nhất ${c.best}/6` + (c.prizes ? ` · 🏆 ${c.prizes} dãy trúng giải` : " · không trúng giải"),
@@ -137,13 +144,18 @@ const T = {
       A random pick matches 0.9 of 6 numbers on average, i.e. <b>15%</b>.
       Draws tagged “backtest” were predicted on past data, each using only the draws before it.
       Only play small amounts for fun.`,
-    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.4",
+    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.5",
     coverTitle: (n, d) => `Set of ${n} line${n > 1 ? "s" : ""} · draw ${d}`,
     coverAsk: m => `Lines you plan to buy (1–${m}):`,
     times: x => `this set is ${x}× higher`,
     coverIntro: "Enter how many lines you plan to buy. With more than 1 line, the lines share as few numbers as possible (the first 6 lines share none), each with a different Powerball. This does not make any single line more likely to win, but it raises the chance that at least one line wins a prize, at the cost of buying more lines.",
-    pAny3: n => n > 1 ? "≥1 line matches ≥3 numbers (a prize)" : "Matches ≥3 numbers (a prize)", pAny4: n => n > 1 ? "≥1 line matches ≥4 numbers" : "Matches ≥4 numbers", pOne: "Buying just 1 line",
-    cost: n => `Cost: ${n} × the price of 1 line`, costNote: "Each line still has the same odds as any other. Over time, buying more lines also increases what you lose.",
+    pAny3: n => n > 1 ? "≥1 line wins a prize (≥3 numbers or Div 8)" : "Wins a prize (≥3 numbers or Div 8)", pAny4: n => n > 1 ? "≥1 line matches ≥4 numbers" : "Matches ≥4 numbers", pOne: "Buying just 1 line",
+    cost: (n, P) => { const m = Math.max(n, P.min_lines), u = P.lotto + P.powerball;
+      return `Cost: ${n} lines × ${money(u)} (Lotto ${money(P.lotto)} + Powerball ${money(P.powerball)}) = ${money(n * u)}`
+        + (n < P.min_lines ? ` · A ticket needs at least ${P.min_lines} lines, so the real ticket is ${m} lines = <u>${money(m * u)}</u>` : "")
+        + ` · Lotto only (no Powerball): ${money(m * P.lotto)}`; },
+    priceNote: d => `Prices in NZD from Lotto NZ, checked ${d}. Division 8 (2 numbers + Bonus + Powerball) needs Powerball.`,
+costNote: "Each line still has the same odds as any other. Over time, buying more lines also increases what you lose.",
     coverReal: "Real-world check (share of draws with at least 1 winning line)",
     coverStat: s => `${s.prize_pct}% (${s.prizes}/${s.count} draws) · best line avg ${s.avg_best}/6`,
     covHist: (n, c) => `Set of ${n}: best line ${c.best}/6` + (c.prizes ? ` · 🏆 ${c.prizes} winning line(s)` : " · no prize"),
@@ -174,7 +186,7 @@ m(j) = Σ T(i,j), cộng trên các số i của kỳ vừa quay</span></li>
   <h3>Bộ N dãy số (nhập 1–20 dãy, mặc định 1)</h3>
   <p>Chọn các dãy sao cho ít trùng số nhau nhất: 6 dãy đầu phủ 36 số khác nhau, 8 dãy phủ đủ 40 số. Mỗi dãy một Powerball khác nhau.
   Xác suất có ít nhất 1 dãy trúng giải được tính bằng mô phỏng Monte Carlo 200.000 lần quay:
-  <span class="f">P(≥1 dãy trúng) = số lần mô phỏng có ≥1 dãy khớp ≥3 số / 200.000</span>
+  <span class="f">P(≥1 dãy trúng) = số lần mô phỏng có ≥1 dãy trúng giải (≥3 số, hoặc 2 số + Bonus + Powerball) / 200.000</span>
   Từng dãy vẫn có xác suất như nhau. Cơ hội tăng lên vì mua nhiều dãy hơn, không phải vì dự đoán tốt hơn.</p>
   <h3>Tỷ lệ đúng thực tế được tính thế nào?</h3>
   <span class="f">% đúng một kỳ  = số chính trúng / 6 × 100
@@ -187,7 +199,7 @@ P(trúng k số) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square tần suất (p = 0,32), Powerball (p = 0,64), ma trận Markov và tự tương quan đều cho kết quả: các kỳ quay
   <b>ngẫu nhiên và độc lập</b>. Kiểm thử 9 phương pháp trên 841 kỳ cũ: không phương pháp nào trúng nhiều hơn chọn bừa.
   Vì vậy ứng dụng hiển thị tỷ lệ đúng thật để bạn tự kiểm chứng.</p>
-  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.4</p>`,
+  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.5</p>`,
   en: `<h2>About – Lotto NZ Predictor</h2>
   <p>Created by <b>Johnny_Vu</b>. The server (Oracle VM) downloads NZ Lotto results (6/40 + Bonus + Powerball) since 2010 (1,466+ draws),
   predicts 2 lines for the next draw, locks them, and scores them when the result is published. All computation runs on the server.</p>
@@ -210,7 +222,7 @@ m(j) = Σ T(i,j), summed over the numbers i of the latest draw</span></li>
   <h3>Set of N lines (enter 1–20, default 1)</h3>
   <p>Lines are chosen to share as few numbers as possible: the first 6 lines cover 36 different numbers, 8 lines cover all 40. Each line gets a different Powerball.
   The chance that at least 1 line wins a prize comes from a Monte Carlo simulation of 200,000 draws:
-  <span class="f">P(≥1 winning line) = simulated draws with ≥1 line matching ≥3 numbers / 200,000</span>
+  <span class="f">P(≥1 winning line) = simulated draws with ≥1 winning line (≥3 numbers, or 2 + Bonus + Powerball) / 200,000</span>
   Each line still has the same odds. The chance goes up because you buy more lines, not because the prediction is better.</p>
   <h3>How is actual accuracy calculated?</h3>
   <span class="f">% correct per draw  = main numbers matched / 6 × 100
@@ -223,7 +235,7 @@ P(match k) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square on frequencies (p = 0.32), Powerball (p = 0.64), the Markov matrix and autocorrelation all show the draws are
   <b>random and independent</b>. A backtest of 9 methods on 841 past draws: none matched more numbers than a random pick.
   That is why the app shows the real accuracy, so you can check it yourself.</p>
-  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.4</p>`,
+  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.5</p>`,
 };
 
 const $ = s => document.querySelector(s);
@@ -299,7 +311,7 @@ function render() {
         <div class="stat"><div class="k">${t("pAny4")(coverN)}</div><div class="v">${o.p_ge4}%</div></div>
         ${coverN > 1 ? `<div class="stat"><div class="k">${t("pOne")}</div><div class="v">${cv.odds[1].p_ge3}%</div><div class="k">${t("times")((o.p_ge3 / cv.odds[1].p_ge3).toFixed(1))}</div></div>` : ""}
       </div>
-      <div style="margin-top:8px"><b>${t("cost")(coverN)}</b> <span class="muted">${t("costNote")}</span></div>
+      <div style="margin-top:8px"><b>${t("cost")(coverN, sum.price || PRICE0)}</b><div class="muted">${t("priceNote")((sum.price || PRICE0).checked)} ${t("costNote")}</div></div>
       <div style="margin-top:10px" class="k"><b>${t("coverReal")}</b></div>
       <div class="grid" style="margin-top:6px">${statBox(t("live"), st.live)}${statBox(t("backtest"), st.backtest)}</div>`;
   } else { $("#cover").innerHTML = ""; }

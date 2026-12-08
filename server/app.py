@@ -61,6 +61,10 @@ def save_draws(rows):
         return c.execute("SELECT COUNT(*) FROM draws").fetchone()[0] - before
 
 
+# Gia ve Lotto NZ (NZD). Sua o day khi Lotto NZ doi gia; day len GitHub thi VM tu cap nhat.
+PRICE = dict(lotto=0.70, powerball=0.80, min_lines=4, currency="NZD", checked="2026-12-08")
+
+
 def load_draws():
     with db() as c:
         return [dict(draw=r["draw"], date=r["date"], nums=[r[f"n{i}"] for i in range(1, 7)],
@@ -103,14 +107,16 @@ _odds_cache = {}
 def cover_odds(target, lines):
     if target not in _odds_cache:
         _odds_cache.clear()
-        _odds_cache[target] = predictor.coverage_odds(lines)
+        _odds_cache[target] = predictor.coverage_odds(lines, pm=max([14] + [b for _, b in lines]))
     return _odds_cache[target]
 
 
 def score_predictions(draws):
     by = {d["draw"]: d for d in draws}
     with db() as c:
-        for r in c.execute("SELECT * FROM predictions WHERE hits IS NULL").fetchall():
+        # hits IS NULL: chua cham; dong cuoi: cham lai cac ky sau 13/9/2026 co the trung Giai 8 (moi them)
+        for r in c.execute("SELECT * FROM predictions WHERE hits IS NULL OR "
+                           "(hits=2 AND bonus_hit=1 AND pb_hit=1 AND division IS NULL)").fetchall():
             d = by.get(r["target_draw"])
             if d:
                 hits, b, p, div = predictor.evaluate(list(map(int, r["nums"].split(","))), r["pb"], d)
@@ -267,6 +273,7 @@ def summary():
                    odds=cover_odds(last["draw"] + 1, cover_lines) if cover_lines else None,
                    stats=_cover_stats(cover_preds)),
         random_baseline=dict(avg_hits=0.9, accuracy_pct=15.0),
+        price=PRICE,
         last_check=state["last_check"], last_error=state["last_error"],
     )
 
