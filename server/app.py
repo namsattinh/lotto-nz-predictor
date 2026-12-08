@@ -88,12 +88,15 @@ def make_coverage(draws, target, backtest=False):
     C0 = predictor.COVER_LINE0
     with db() as c:
         have = {r[0] for r in c.execute("SELECT line FROM predictions WHERE target_draw=? AND line>?", (target, C0))}
-        if len(have) >= predictor.COVER_MAX:
+        if len(have) >= predictor.COVER_MAX - 2:   # bo mua = Day 1, 2 + toi da 18 day phu so
             return
         if have and not backtest and c.execute("SELECT 1 FROM draws WHERE draw=?", (target,)).fetchone():
             return
         now = dt.datetime.utcnow().isoformat(timespec="seconds") + "Z"
-        for i, (nums, pb) in enumerate(predictor.coverage_lines(draws, target), start=1):
+        base = [(list(map(int, r["nums"].split(","))), r["pb"]) for r in c.execute(
+            "SELECT nums, pb FROM predictions WHERE target_draw=? AND line<=? ORDER BY line", (target, C0))]
+        lines = predictor.coverage_lines(draws, target, n=predictor.COVER_MAX - len(base), base=base)
+        for i, (nums, pb) in enumerate(lines, start=1):
             if C0 + i in have:
                 continue
             c.execute("INSERT INTO predictions(target_draw,line,method,nums,pb,created_at,backtest) "

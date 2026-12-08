@@ -108,7 +108,7 @@ const T = {
       Chọn bừa trung bình trúng 0,9/6 số, tức <b>15%</b>.
       Các kỳ gắn nhãn “kiểm thử” được dự đoán lại trên dữ liệu cũ, mỗi kỳ chỉ dùng các kỳ trước nó.
       Chỉ chơi số tiền nhỏ để giải trí.`,
-    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.6",
+    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.7",
     coverTitle: (n, d) => `Bộ ${n} dãy số · kỳ ${d}`,
     coverAsk: m => `Số dãy muốn mua (1–${m}):`,
     times: x => `bộ này gấp ${x} lần`,
@@ -144,7 +144,7 @@ costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về l�
       A random pick matches 0.9 of 6 numbers on average, i.e. <b>15%</b>.
       Draws tagged “backtest” were predicted on past data, each using only the draws before it.
       Only play small amounts for fun.`,
-    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.6",
+    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.7",
     coverTitle: (n, d) => `Set of ${n} line${n > 1 ? "s" : ""} · draw ${d}`,
     coverAsk: m => `Lines you plan to buy (1–${m}):`,
     times: x => `this set is ${x}× higher`,
@@ -199,7 +199,7 @@ P(trúng k số) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square tần suất (p = 0,32), Powerball (p = 0,64), ma trận Markov và tự tương quan đều cho kết quả: các kỳ quay
   <b>ngẫu nhiên và độc lập</b>. Kiểm thử 9 phương pháp trên 841 kỳ cũ: không phương pháp nào trúng nhiều hơn chọn bừa.
   Vì vậy ứng dụng hiển thị tỷ lệ đúng thật để bạn tự kiểm chứng.</p>
-  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.6</p>`,
+  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.7</p>`,
   en: `<h2>About – Lotto NZ Predictor</h2>
   <p>Created by <b>Johnny_Vu</b>. The server (Oracle VM) downloads NZ Lotto results (6/40 + Bonus + Powerball) since 2010 (1,466+ draws),
   predicts 2 lines for the next draw, locks them, and scores them when the result is published. All computation runs on the server.</p>
@@ -235,7 +235,7 @@ P(match k) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square on frequencies (p = 0.32), Powerball (p = 0.64), the Markov matrix and autocorrelation all show the draws are
   <b>random and independent</b>. A backtest of 9 methods on 841 past draws: none matched more numbers than a random pick.
   That is why the app shows the real accuracy, so you can check it yourself.</p>
-  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.6</p>`,
+  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.7</p>`,
 };
 
 const $ = s => document.querySelector(s);

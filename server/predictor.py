@@ -110,14 +110,17 @@ COVER_MAX = 20     # nguoi dung nhap N = 1..20, mac dinh 1
 COVER_LINE0 = 100  # day phu so duoc luu voi line = 101..120
 
 
-def coverage_lines(draws, seed, n=COVER_MAX):
+def coverage_lines(draws, seed, n=COVER_MAX, base=()):
     """n day it trung nhau nhat: 6 day dau khong trung so nao (phu 36 so), day 7 lay not 4 so con lai,
     cac day sau chon sao cho trung it nhat voi cac day truoc. Uu tien so it nguoi chon (>31),
     tranh nhieu so lien tiep. Powerball cac day khac nhau (xoay vong).
+    base: cac day da co (Day 1, 2 du doan) -> day phu so tranh trung so va Powerball voi chung.
     Khong lam tang xac suat cua tung day; chi phu deu hon."""
     rng = np.random.default_rng(seed + 9_000_000)
     pm = pb_max(draws)
-    L = np.zeros((0, 41), int)
+    L = np.zeros((len(base), 41), int)
+    for i, (nums, _) in enumerate(base):
+        L[i, nums] = 1
     lines = []
     for _ in range(n):
         count = L.sum(0)
@@ -142,6 +145,8 @@ def coverage_lines(draws, seed, n=COVER_MAX):
         lines.append(cands[best].tolist())
         L = np.vstack([L, C[best]])
     pbs = rng.permutation(np.arange(1, pm + 1))
+    used = {int(b) for _, b in base}
+    pbs = np.array([b for b in pbs if b not in used] + [b for b in pbs if b in used])  # PB cua Day 1, 2 de sau cung
     return [(l, int(pbs[i % pm])) for i, l in enumerate(lines)]
 
 
