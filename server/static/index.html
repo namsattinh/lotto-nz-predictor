@@ -67,6 +67,7 @@
   .legend { margin:4px 0 12px; background:#16222f; border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
   .legend summary { cursor:pointer; color:var(--accent); font-weight:600; }
   .legend table { border-collapse:collapse; margin-top:8px; font-size:14px; }
+  .legend th { text-align:left; color:var(--muted); font-weight:600; padding:4px 8px 4px 0; }
   .legend td { padding:5px 8px 5px 0; vertical-align:middle; }
   .legend td:first-child { white-space:nowrap; text-align:center; }
   .cov-hist { color:var(--muted); font-size:12px; margin-top:2px; }
@@ -121,6 +122,10 @@ const T = {
       ['<span class="tag">kiểm thử</span>', "Kỳ cũ được tính lại để thử phương pháp, không phải dự đoán làm trước khi xổ. Kỳ <b>thật</b> là dự đoán thật, khóa trước khi xổ"],
       ["", "Dòng <b>“Bộ N dãy”</b>: nếu kỳ đó mua N dãy (theo số bạn nhập ở trên: Dãy 1, 2 và các dãy phủ số) thì dãy tốt nhất trúng mấy số và có bao nhiêu dãy trúng giải"],
     ],
+    divTitle: "🏆 Cách đọc hạng giải (bấm để xem)",
+    divHead: ["Hạng", "Cần trúng (trên cùng 1 dãy)"],
+    divRows: ["6 số chính", "5 số + Bonus", "5 số", "4 số + Bonus", "4 số", "3 số + Bonus", "3 số", "2 số + Bonus + Powerball"],
+    divNote: "Hạng 1 cao nhất, Hạng 7 thấp nhất trong giải Lotto. <b>+ Powerball</b>: nếu dãy trúng Hạng 1–7 và trúng cả Powerball, bạn được thêm giải Powerball cùng hạng. <b>Hạng 8 (Powerball)</b> chỉ có khi chơi kèm Powerball (từ 13/9/2026). Trúng dưới 3 số (và không phải Hạng 8) là không trúng giải. Tiền thưởng mỗi hạng thay đổi theo từng kỳ, trừ Hạng 8 cố định $12.",
     histTitle: "Lịch sử: Dự đoán – Kết quả – % đúng", draw: "Kỳ", tagBack: "kiểm thử", tagLive: "thật",
     div: d => `Hạng ${d}`,
     methods: { ensemble: "Mô hình tổng hợp", random_unpopular: "Ngẫu nhiên ít người chọn", cover: "Phủ số" },
@@ -129,7 +134,7 @@ const T = {
       Chọn bừa trung bình trúng 0,9/6 số, tức <b>15%</b>.
       Các kỳ gắn nhãn “kiểm thử” được dự đoán lại trên dữ liệu cũ, mỗi kỳ chỉ dùng các kỳ trước nó.
       Chỉ chơi số tiền nhỏ để giải trí.`,
-    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.1",
+    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.2",
     coverTitle: (n, d) => `Bộ ${n} dãy số · kỳ ${d}`,
     coverAsk: m => `Số dãy muốn mua (${MINL}–${m}):`,
     copyBtn: n => `📋 Sao chép ${n} dãy số`, copied: "Đã sao chép ✓", copyFail: "Không sao chép được, hãy chọn và sao chép tay",
@@ -174,6 +179,10 @@ costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về l�
       ['<span class="tag">backtest</span>', "Past draw recomputed to test the method, not a prediction made before the draw. <b>live</b> draws are real predictions, locked before the draw"],
       ["", "<b>“Set of N”</b> line: if you had bought N lines that draw (the number you entered above: lines 1, 2 and coverage lines), the best line's matches and how many lines won a prize"],
     ],
+    divTitle: "🏆 How to read prize divisions (tap to open)",
+    divHead: ["Division", "Needed (on the same line)"],
+    divRows: ["6 main numbers", "5 + Bonus", "5", "4 + Bonus", "4", "3 + Bonus", "3", "2 + Bonus + Powerball"],
+    divNote: "Division 1 is the highest and Division 7 the lowest Lotto prize. <b>+ Powerball</b>: if a line wins Division 1–7 and also matches the Powerball, it also wins the Powerball prize of the same division. <b>Division 8 (Powerball)</b> needs Powerball (since 13 Sep 2026). Fewer than 3 numbers (and not Division 8) wins nothing. Prize amounts change every draw, except Division 8, fixed at $12.",
     histTitle: "History: Prediction – Result – % correct", draw: "Draw", tagBack: "backtest", tagLive: "live",
     div: d => `Division ${d}`,
     methods: { ensemble: "Ensemble model", random_unpopular: "Random, less-picked", cover: "Coverage" },
@@ -182,7 +191,7 @@ costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về l�
       A random pick matches 0.9 of 6 numbers on average, i.e. <b>15%</b>.
       Draws tagged “backtest” were predicted on past data, each using only the draws before it.
       Only play small amounts for fun.`,
-    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.1",
+    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.2",
     coverTitle: (n, d) => `Set of ${n} line${n > 1 ? "s" : ""} · draw ${d}`,
     coverAsk: m => `Lines you plan to buy (${MINL}–${m}):`,
     copyBtn: n => `📋 Copy ${n} line${n > 1 ? "s" : ""}`, copied: "Copied ✓", copyFail: "Could not copy, please select and copy by hand",
@@ -240,7 +249,7 @@ P(trúng k số) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square tần suất (p = 0,32), Powerball (p = 0,64), ma trận Markov và tự tương quan đều cho kết quả: các kỳ quay
   <b>ngẫu nhiên và độc lập</b>. Kiểm thử 9 phương pháp trên 841 kỳ cũ: không phương pháp nào trúng nhiều hơn chọn bừa.
   Vì vậy ứng dụng hiển thị tỷ lệ đúng thật để bạn tự kiểm chứng.</p>
-  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v2.1</p>`,
+  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v2.2</p>`,
   en: `<h2>About – Lotto NZ Predictor</h2>
   <p>Created by <b>Johnny_Vu</b>. The server (Oracle VM) downloads NZ Lotto results (6/40 + Bonus + Powerball) since 2010 (1,466+ draws),
   predicts 2 lines for the next draw, locks them, and scores them when the result is published. All computation runs on the server.</p>
@@ -276,7 +285,7 @@ P(match k) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square on frequencies (p = 0.32), Powerball (p = 0.64), the Markov matrix and autocorrelation all show the draws are
   <b>random and independent</b>. A backtest of 9 methods on 841 past draws: none matched more numbers than a random pick.
   That is why the app shows the real accuracy, so you can check it yourself.</p>
-  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v2.1</p>`,
+  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v2.2</p>`,
 };
 
 const $ = s => document.querySelector(s);
@@ -384,7 +393,11 @@ function render() {
 
   const legend = `<details class="legend"><summary>${t("legendTitle")}</summary><table>${t("legend")(ball).map(([k, v]) =>
     `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</table></details>`;
-  $("#history").innerHTML = `<h2>${t("histTitle")}</h2>` + legend + hist.map(h => {
+  const divTable = `<details class="legend"><summary>${t("divTitle")}</summary><table>
+    <tr><th>${t("divHead")[0]}</th><th>${t("divHead")[1]}</th></tr>${t("divRows").map((r, i) =>
+      `<tr><td><span class="prize">${i === 7 ? prizeName(8) : t("div")(i + 1)}</span></td><td>${r}</td></tr>`).join("")}</table>
+    <div class="muted" style="margin-top:6px">${t("divNote")}</div></details>`;
+  $("#history").innerHTML = `<h2>${t("histTitle")}</h2>` + legend + divTable + hist.map(h => {
     const r = h.result;
     return `<div class="hist-item">
       <div><b>${t("draw")} ${h.draw}</b> · ${fmtDate(h.date)}${h.backtest ? `<span class="tag">${t("tagBack")}</span>` : `<span class="tag live">${t("tagLive")}</span>`}</div>
