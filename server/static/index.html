@@ -64,6 +64,7 @@
   .odds { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:8px; }
   .mini.copy { width:auto; padding:0 14px; font-size:15px; }
   button.mini:disabled { opacity:.35; cursor:default; }
+  .bl { color:var(--muted); font-size:12px; }
   .legend { margin:4px 0 12px; background:#16222f; border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
   .legend summary { cursor:pointer; color:var(--accent); font-weight:600; }
   .legend table { border-collapse:collapse; margin-top:8px; font-size:14px; }
@@ -87,7 +88,6 @@
   <section class="card about hidden" id="aboutBox"></section>
   <section class="card" id="next"></section>
   <section class="card" id="cover"></section>
-  <section class="card" id="latest"></section>
   <section class="card" id="stats"></section>
   <section class="card" id="history"></section>
   <section class="card note" id="note"></section>
@@ -134,7 +134,7 @@ const T = {
       Chọn bừa trung bình trúng 0,9/6 số, tức <b>15%</b>.
       Các kỳ gắn nhãn “kiểm thử” được dự đoán lại trên dữ liệu cũ, mỗi kỳ chỉ dùng các kỳ trước nó.
       Chỉ chơi số tiền nhỏ để giải trí.`,
-    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.2",
+    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.3",
     coverTitle: (n, d) => `Bộ ${n} dãy số · kỳ ${d}`,
     coverAsk: m => `Số dãy muốn mua (${MINL}–${m}):`,
     copyBtn: n => `📋 Sao chép ${n} dãy số`, copied: "Đã sao chép ✓", copyFail: "Không sao chép được, hãy chọn và sao chép tay",
@@ -191,7 +191,7 @@ costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về l�
       A random pick matches 0.9 of 6 numbers on average, i.e. <b>15%</b>.
       Draws tagged “backtest” were predicted on past data, each using only the draws before it.
       Only play small amounts for fun.`,
-    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.2",
+    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v2.3",
     coverTitle: (n, d) => `Set of ${n} line${n > 1 ? "s" : ""} · draw ${d}`,
     coverAsk: m => `Lines you plan to buy (${MINL}–${m}):`,
     copyBtn: n => `📋 Copy ${n} line${n > 1 ? "s" : ""}`, copied: "Copied ✓", copyFail: "Could not copy, please select and copy by hand",
@@ -249,7 +249,7 @@ P(trúng k số) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square tần suất (p = 0,32), Powerball (p = 0,64), ma trận Markov và tự tương quan đều cho kết quả: các kỳ quay
   <b>ngẫu nhiên và độc lập</b>. Kiểm thử 9 phương pháp trên 841 kỳ cũ: không phương pháp nào trúng nhiều hơn chọn bừa.
   Vì vậy ứng dụng hiển thị tỷ lệ đúng thật để bạn tự kiểm chứng.</p>
-  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v2.2</p>`,
+  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v2.3</p>`,
   en: `<h2>About – Lotto NZ Predictor</h2>
   <p>Created by <b>Johnny_Vu</b>. The server (Oracle VM) downloads NZ Lotto results (6/40 + Bonus + Powerball) since 2010 (1,466+ draws),
   predicts 2 lines for the next draw, locks them, and scores them when the result is published. All computation runs on the server.</p>
@@ -285,7 +285,7 @@ P(match k) = C(6,k) · C(34,6−k) / C(40,6)</span>
   <p>Chi-square on frequencies (p = 0.32), Powerball (p = 0.64), the Markov matrix and autocorrelation all show the draws are
   <b>random and independent</b>. A backtest of 9 methods on 841 past draws: none matched more numbers than a random pick.
   That is why the app shows the real accuracy, so you can check it yourself.</p>
-  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v2.2</p>`,
+  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v2.3</p>`,
 };
 
 const $ = s => document.querySelector(s);
@@ -381,9 +381,6 @@ function render() {
       <div class="grid" style="margin-top:6px">${statBox(t("live"), st.live)}${statBox(t("backtest"), st.backtest)}</div>`;
   } else { $("#next").style.display = ""; $("#next").innerHTML = `<h2>${t("nextTitle")(n.draw, fmtDate(n.date))}</h2><div class="muted">${t("computing")}</div>`; $("#cover").innerHTML = ""; }
 
-  const L = sum.latest;
-  $("#latest").innerHTML = `<h2>${t("latestTitle")(L.draw, fmtDate(L.date))}</h2><div class="row">${L.nums.map(x => ball(x)).join("")}
-    <span class="muted">${t("bonus")}</span>${ball(L.bonus, "bonus")}<span class="muted">Powerball</span>${ball(L.pb, "pb")}</div>`;
 
   $("#stats").innerHTML = `<h2>${t("statsTitle")}</h2>` + [1, 2].map(k => {
     const s = sum.stats[k];
@@ -401,10 +398,10 @@ function render() {
     const r = h.result;
     return `<div class="hist-item">
       <div><b>${t("draw")} ${h.draw}</b> · ${fmtDate(h.date)}${h.backtest ? `<span class="tag">${t("tagBack")}</span>` : `<span class="tag live">${t("tagLive")}</span>`}</div>
-      <div class="row"><span class="label">${t("result")}</span>${r.nums.map(x => ball(x, "sm")).join("")}${ball(r.bonus, "sm bonus")}${ball(r.pb, "sm pb")}</div>
+      <div class="row"><span class="label">${t("result")}</span>${r.nums.map(x => ball(x, "sm")).join("")}<span class="bl">${t("bonus")}</span>${ball(r.bonus, "sm bonus")}<span class="bl">Powerball</span>${ball(r.pb, "sm pb")}</div>
       ${h.lines.map(l => `<div class="row"><span class="label">${t("line")} ${l.line}</span>
         ${l.nums.map(x => ball(x, "sm" + (r.nums.includes(x) ? " hit" : x === r.bonus ? " bonus" : ""))).join("")}
-        ${ball(l.pb, "sm pb" + (l.pb_hit ? "" : " miss"))}
+        <span class="bl">Powerball</span>${ball(l.pb, "sm pb" + (l.pb_hit ? "" : " miss"))}
         <span class="pct${l.pct > 15 ? " good" : ""}">${l.hits}/6 = ${l.pct}%</span>
         ${l.division ? `<span class="prize">🏆 ${prizeName(l.division, l.pb_hit)}</span>` : ""}</div>`).join("")}
       ${h.cover ? `<div class="cov-hist">${t("covHist")(Math.min(coverN, h.cover.length), h.cover[Math.min(coverN, h.cover.length) - 1])}</div>` : ""}
