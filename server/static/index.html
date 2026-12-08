@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotto NZ Predictor – Johnny_Vu</title>
+<style>
+  :root { --bg:#0f1720; --card:#17222e; --line:#263445; --text:#e7edf3; --muted:#8fa1b3;
+          --accent:#f5c542; --hit:#2fbf71; --pb:#e04f5f; --blue:#4a90d9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  /* Dong chu chay ve tac gia */
+  .ticker { overflow:hidden; white-space:nowrap; background:linear-gradient(90deg,#3a2a00,#5a4300,#3a2a00);
+            border-bottom:1px solid #7a5d00; color:var(--accent); font-size:13px; padding:6px 0; }
+  .ticker span { display:inline-block; padding-left:100%; animation:scroll 28s linear infinite; }
+  @media (hover:hover) and (pointer:fine) { .ticker:hover span { animation-play-state:paused; } }
+  @keyframes scroll { from { transform:translateX(0); } to { transform:translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker span { animation:none; padding-left:12px; } }
+  header { padding:14px 16px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); }
+  header .t { flex:1; }
+  header h1 { margin:0; font-size:19px; }
+  header p { margin:3px 0 0; color:var(--muted); font-size:12px; }
+  nav { display:flex; gap:6px; }
+  nav button { background:#223244; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; }
+  nav button.on { background:var(--accent); color:#111; border-color:var(--accent); font-weight:700; }
+  main { max-width:900px; margin:auto; padding:12px; display:grid; gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .card h2 { margin:0 0 10px; font-size:16px; color:var(--accent); }
+  .card h3 { margin:14px 0 6px; font-size:14px; }
+  .row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .label { min-width:170px; color:var(--muted); font-size:13px; }
+  @media (max-width:600px) { .label { width:100%; min-width:0; } }
+  .ball { width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+          font-weight:700; font-size:14px; background:#2a3a4d; border:2px solid #3b4f66; }
+  .ball.hit { background:var(--hit); border-color:var(--hit); color:#fff; }
+  .ball.bonus { border-color:var(--accent); }
+  .ball.pb { background:var(--pb); border-color:var(--pb); color:#fff; }
+  .ball.pb.miss { background:#4a2a30; border-color:#6b3a42; }
+  .ball.sm { width:26px; height:26px; font-size:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  .stat { background:#1d2a38; border-radius:10px; padding:10px; }
+  .stat .v { font-size:24px; font-weight:700; }
+  .stat .k { color:var(--muted); font-size:12px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .pct { font-weight:700; padding:2px 8px; border-radius:6px; background:#253546; font-size:13px; }
+  .pct.good { background:#1f5a3c; }
+  .hist-item { border-top:1px solid var(--line); padding:10px 0; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#33475c; color:var(--muted); margin-left:6px; }
+  .tag.live { color:var(--hit); }
+  .prize { color:var(--accent); font-weight:700; font-size:12px; }
+  .note, .about { font-size:13px; color:#c9d4de; line-height:1.6; }
+  .about code, .f { font-family:ui-monospace,Consolas,monospace; background:#0f1a24; border:1px solid var(--line);
+                    border-radius:6px; padding:6px 8px; display:block; margin:4px 0; color:#ffe7a3; white-space:pre-wrap; font-size:12.5px; }
+  .about ul { padding-left:18px; margin:4px 0; }
+  .err { color:#ff8a8a; }
+  .retry { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:6px 12px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:16px; }
+  .hidden { display:none; }
+  .seg { display:inline-flex; gap:4px; margin:0 0 8px; }
+  .seg button { background:#223244; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:5px 12px; font-size:14px; cursor:pointer; }
+  .seg button.on { background:var(--accent); color:#111; border-color:var(--accent); font-weight:700; }
+  input.num { width:70px; font-size:18px; padding:5px 8px; border-radius:8px; border:1px solid var(--accent); background:#0f1a24; color:var(--text); text-align:center; }
+  button.mini { background:#223244; color:var(--text); border:1px solid var(--line); border-radius:8px; width:36px; height:36px; font-size:18px; cursor:pointer; }
+  .odds { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:8px; }
+  .cov-hist { color:var(--muted); font-size:12px; margin-top:2px; }
+</style>
+</head>
+<body>
+<div class="ticker"><span id="ticker"></span></div>
+<header>
+  <div class="t"><h1 data-i="title"></h1><p id="meta"></p></div>
+  <nav>
+    <button id="lang-vi" onclick="setLang('vi')">VI</button>
+    <button id="lang-en" onclick="setLang('en')">EN</button>
+    <button id="btn-about" onclick="toggleAbout()" data-i="about"></button>
+  </nav>
+</header>
+<main>
+  <section class="card about hidden" id="aboutBox"></section>
+  <section class="card" id="next"></section>
+  <section class="card" id="cover"></section>
+  <section class="card" id="latest"></section>
+  <section class="card" id="stats"></section>
+  <section class="card" id="history"></section>
+  <section class="card note" id="note"></section>
+</main>
+<footer id="footer"></footer>
+<script>
+const T = {
+  vi: {
+    title: "Lotto NZ – Dự đoán & Kiểm chứng", about: "Giới thiệu", loading: "Đang tải…",
+    ticker: "★ Ứng dụng Lotto NZ Predictor được tạo bởi Johnny_Vu ★ Tự động cập nhật kết quả – dự đoán – kiểm chứng tỷ lệ đúng ★ © 2026 Johnny_Vu – All rights reserved ★ Chơi có trách nhiệm ★",
+    meta: (n, t) => `${n} kỳ trong dữ liệu · cập nhật lúc ${t}`, errorLabel: "lỗi",
+    nextTitle: (d, date) => `Dự đoán kỳ ${d} · ${date}`, line: "Dãy", computing: "Đang tính…",
+    pbRange: m => `Powerball 1–${m} (theo dữ liệu gần nhất)`,
+    latestTitle: (d, date) => `Kết quả kỳ ${d} · ${date}`, bonus: "Bonus", result: "Kết quả",
+    statsTitle: "Tỷ lệ đúng thực tế (số chính trúng / 6)", live: "Dự đoán thật (từ khi chạy)", backtest: "Kiểm thử trên dữ liệu cũ",
+    noData: "chưa có dữ liệu",
+    statLine: s => `${s.count} kỳ · TB ${s.avg_hits}/6 số · Powerball đúng ${s.pb_hit_pct}% · trúng giải ${s.prizes} lần`,
+    baseline: b => `Mốc so sánh – chọn bừa: ${b.accuracy_pct}% (TB ${b.avg_hits}/6 số). Cao hơn mốc này một cách bền vững mới là “dự đoán tốt hơn may rủi”.`,
+    histTitle: "Lịch sử: Dự đoán – Kết quả – % đúng", draw: "Kỳ", tagBack: "kiểm thử", tagLive: "thật",
+    div: d => `Hạng ${d}`,
+    methods: { ensemble: "Mô hình tổng hợp", random_unpopular: "Ngẫu nhiên ít người chọn" },
+    loadErr: "Không tải được dữ liệu", retry: "Thử lại",
+    note: `<b>Lưu ý trung thực:</b> mỗi kỳ quay là ngẫu nhiên và độc lập. Mọi bộ số đều có cùng xác suất trúng giải Nhất.
+      Chọn bừa trung bình trúng 0,9/6 số, tức <b>15%</b>.
+      Các kỳ gắn nhãn “kiểm thử” được dự đoán lại trên dữ liệu cũ, mỗi kỳ chỉ dùng các kỳ trước nó.
+      Chỉ chơi số tiền nhỏ để giải trí.`,
+    footer: "Tác giả: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.4",
+    coverTitle: (n, d) => `Bộ ${n} dãy số · kỳ ${d}`,
+    coverAsk: m => `Số dãy muốn mua (1–${m}):`,
+    times: x => `bộ này gấp ${x} lần`,
+    coverIntro: "Nhập số dãy bạn định mua. Nếu nhiều hơn 1 dãy, các dãy được xếp ít trùng số nhau nhất (6 dãy đầu không trùng số nào), mỗi dãy một Powerball khác nhau. Cách này không làm từng dãy dễ trúng hơn, nhưng tăng cơ hội có ít nhất 1 dãy trúng giải, đổi lại phải mua nhiều dãy hơn.",
+    pAny3: n => n > 1 ? "Có ≥1 dãy trúng ≥3 số (trúng giải)" : "Trúng ≥3 số (trúng giải)", pAny4: n => n > 1 ? "Có ≥1 dãy trúng ≥4 số" : "Trúng ≥4 số", pOne: "Chỉ mua 1 dãy",
+    cost: n => `Chi phí: ${n} × giá 1 dãy`, costNote: "Mỗi dãy vẫn có cùng xác suất như mọi dãy khác. Về lâu dài, mua nhiều dãy thì tiền lỗ cũng tăng theo.",
+    coverReal: "Đối chiếu thực tế (tỷ lệ kỳ có ít nhất 1 dãy trúng giải)",
+    coverStat: s => `${s.prize_pct}% (${s.prizes}/${s.count} kỳ) · dãy tốt nhất TB ${s.avg_best}/6 số`,
+    covHist: (n, c) => `Bộ ${n} dãy: dãy tốt nhất ${c.best}/6` + (c.prizes ? ` · 🏆 ${c.prizes} dãy trúng giải` : " · không trúng giải"),
+    sims: "theo mô phỏng 200.000 lần quay",
+  },
+  en: {
+    title: "Lotto NZ – Predict & Verify", about: "About", loading: "Loading…",
+    ticker: "★ Lotto NZ Predictor app created by Johnny_Vu ★ Auto-updated results – predictions – verified accuracy ★ © 2026 Johnny_Vu – All rights reserved ★ Please play responsibly ★",
+    meta: (n, t) => `${n} draws in data · updated ${t}`, errorLabel: "error",
+    nextTitle: (d, date) => `Prediction for draw ${d} · ${date}`, line: "Line", computing: "Computing…",
+    pbRange: m => `Powerball 1–${m} (from recent data)`,
+    latestTitle: (d, date) => `Result of draw ${d} · ${date}`, bonus: "Bonus", result: "Result",
+    statsTitle: "Actual accuracy (main numbers matched / 6)", live: "Live predictions (since launch)", backtest: "Backtest on past data",
+    noData: "no data yet",
+    statLine: s => `${s.count} draws · avg ${s.avg_hits}/6 · Powerball correct ${s.pb_hit_pct}% · prizes ${s.prizes}`,
+    baseline: b => `Baseline – random pick: ${b.accuracy_pct}% (avg ${b.avg_hits}/6). Only a sustained result above this would mean “better than luck”.`,
+    histTitle: "History: Prediction – Result – % correct", draw: "Draw", tagBack: "backtest", tagLive: "live",
+    div: d => `Division ${d}`,
+    methods: { ensemble: "Ensemble model", random_unpopular: "Random, less-picked" },
+    loadErr: "Could not load data", retry: "Retry",
+    note: `<b>Honest note:</b> every draw is random and independent. Every combination has the same chance of winning the jackpot.
+      A random pick matches 0.9 of 6 numbers on average, i.e. <b>15%</b>.
+      Draws tagged “backtest” were predicted on past data, each using only the draws before it.
+      Only play small amounts for fun.`,
+    footer: "Author: <b>Johnny_Vu</b> · Lotto NZ Predictor v1.4",
+    coverTitle: (n, d) => `Set of ${n} line${n > 1 ? "s" : ""} · draw ${d}`,
+    coverAsk: m => `Lines you plan to buy (1–${m}):`,
+    times: x => `this set is ${x}× higher`,
+    coverIntro: "Enter how many lines you plan to buy. With more than 1 line, the lines share as few numbers as possible (the first 6 lines share none), each with a different Powerball. This does not make any single line more likely to win, but it raises the chance that at least one line wins a prize, at the cost of buying more lines.",
+    pAny3: n => n > 1 ? "≥1 line matches ≥3 numbers (a prize)" : "Matches ≥3 numbers (a prize)", pAny4: n => n > 1 ? "≥1 line matches ≥4 numbers" : "Matches ≥4 numbers", pOne: "Buying just 1 line",
+    cost: n => `Cost: ${n} × the price of 1 line`, costNote: "Each line still has the same odds as any other. Over time, buying more lines also increases what you lose.",
+    coverReal: "Real-world check (share of draws with at least 1 winning line)",
+    coverStat: s => `${s.prize_pct}% (${s.prizes}/${s.count} draws) · best line avg ${s.avg_best}/6`,
+    covHist: (n, c) => `Set of ${n}: best line ${c.best}/6` + (c.prizes ? ` · 🏆 ${c.prizes} winning line(s)` : " · no prize"),
+    sims: "from 200,000 simulated draws",
+  },
+};
+
+const ABOUT = {
+  vi: `<h2>Giới thiệu – Lotto NZ Predictor</h2>
+  <p>Ứng dụng do <b>Johnny_Vu</b> tạo ra. Server (Oracle VM) tự tải kết quả Lotto NZ (6/40 + Bonus + Powerball) từ năm 2010 (1.466+ kỳ),
+  dự đoán 2 dãy số cho kỳ tới, khóa lại, và khi có kết quả thì chấm điểm. Mọi tính toán đều chạy trên server.</p>
+  <h3>Dãy 1 – Mô hình tổng hợp: 5 phương pháp</h3>
+  <ul>
+    <li><b>Tần suất toàn bộ:</b><span class="f">f(j) = số lần số j xuất hiện / N kỳ</span></li>
+    <li><b>Số “nóng” 50 kỳ gần nhất:</b><span class="f">h(j) = số lần j xuất hiện trong 50 kỳ cuối / 50</span></li>
+    <li><b>Chuỗi Markov</b> (số ở kỳ trước → số ở kỳ sau):<span class="f">T(i,j) = số lần i ở kỳ t và j ở kỳ t+1
+m(j) = Σ T(i,j), cộng trên các số i của kỳ vừa quay</span></li>
+    <li><b>Số lâu chưa ra:</b><span class="f">g(j) = số kỳ kể từ lần cuối j xuất hiện</span></li>
+    <li><b>Hồi quy logistic</b> (học máy, huấn luyện trên ~43.000 mẫu):<span class="f">P(j) = 1 / (1 + e^-(β₀ + β₁x₁ + … + β₆x₆))</span>
+      x = tần suất 10/30/100 kỳ, tần suất toàn bộ, khoảng cách g(j), có ra ở kỳ trước không.</li>
+    <li><b>Kết hợp:</b> mỗi phương pháp xếp hạng 40 số, rồi cộng hạng:
+      <span class="f">Điểm(j) = Σ hạng_m(j) / 39   → chọn 6 số điểm cao nhất</span>
+      Powerball = số ra nhiều nhất trong 100 kỳ gần nhất.</li>
+  </ul>
+  <h3>Dãy 2 – Ngẫu nhiên ít người chọn</h3>
+  <p>Chọn ngẫu nhiên 6 số, có lọc: ít nhất 2 số &gt; 31, không có số liên tiếp, tổng 100–150, 2–4 số lẻ.
+  Cách này không tăng khả năng trúng, nhưng nếu trúng thì ít phải chia giải với người khác.</p>
+  <h3>Bộ N dãy số (nhập 1–20 dãy, mặc định 1)</h3>
+  <p>Chọn các dãy sao cho ít trùng số nhau nhất: 6 dãy đầu phủ 36 số khác nhau, 8 dãy phủ đủ 40 số. Mỗi dãy một Powerball khác nhau.
+  Xác suất có ít nhất 1 dãy trúng giải được tính bằng mô phỏng Monte Carlo 200.000 lần quay:
+  <span class="f">P(≥1 dãy trúng) = số lần mô phỏng có ≥1 dãy khớp ≥3 số / 200.000</span>
+  Từng dãy vẫn có xác suất như nhau. Cơ hội tăng lên vì mua nhiều dãy hơn, không phải vì dự đoán tốt hơn.</p>
+  <h3>Tỷ lệ đúng thực tế được tính thế nào?</h3>
+  <span class="f">% đúng một kỳ  = số chính trúng / 6 × 100
+% đúng cộng dồn = tổng số trúng / (6 × số kỳ) × 100</span>
+  <p>Mốc so sánh là chọn bừa. Theo phân phối siêu bội, số trung bình trúng khi chọn bừa là
+  <span class="f">E = 6 × 6 / 40 = 0,9 số  →  0,9 / 6 = 15%
+P(trúng k số) = C(6,k) · C(34,6−k) / C(40,6)</span>
+  Xác suất trúng giải Nhất: <span class="f">1 / C(40,6) = 1 / 3.838.380   (thêm Powerball: × số ô Powerball)</span></p>
+  <h3>Kiểm định đã làm trên 1.141 kỳ (2016–2026)</h3>
+  <p>Chi-square tần suất (p = 0,32), Powerball (p = 0,64), ma trận Markov và tự tương quan đều cho kết quả: các kỳ quay
+  <b>ngẫu nhiên và độc lập</b>. Kiểm thử 9 phương pháp trên 841 kỳ cũ: không phương pháp nào trúng nhiều hơn chọn bừa.
+  Vì vậy ứng dụng hiển thị tỷ lệ đúng thật để bạn tự kiểm chứng.</p>
+  <p class="muted">Nguồn dữ liệu: lotteryextreme.com · Tác giả: Johnny_Vu · v1.4</p>`,
+  en: `<h2>About – Lotto NZ Predictor</h2>
+  <p>Created by <b>Johnny_Vu</b>. The server (Oracle VM) downloads NZ Lotto results (6/40 + Bonus + Powerball) since 2010 (1,466+ draws),
+  predicts 2 lines for the next draw, locks them, and scores them when the result is published. All computation runs on the server.</p>
+  <h3>Line 1 – Ensemble model: 5 methods</h3>
+  <ul>
+    <li><b>Overall frequency:</b><span class="f">f(j) = times number j was drawn / N draws</span></li>
+    <li><b>“Hot” numbers, last 50 draws:</b><span class="f">h(j) = appearances of j in the last 50 draws / 50</span></li>
+    <li><b>Markov chain</b> (numbers in one draw → numbers in the next):<span class="f">T(i,j) = times i in draw t and j in draw t+1
+m(j) = Σ T(i,j), summed over the numbers i of the latest draw</span></li>
+    <li><b>Overdue numbers:</b><span class="f">g(j) = draws since j last appeared</span></li>
+    <li><b>Logistic regression</b> (machine learning, ~43,000 samples):<span class="f">P(j) = 1 / (1 + e^-(β₀ + β₁x₁ + … + β₆x₆))</span>
+      x = frequency over 10/30/100 draws, overall frequency, gap g(j), drawn in the previous draw or not.</li>
+    <li><b>Combination:</b> each method ranks the 40 numbers, then the ranks are added:
+      <span class="f">Score(j) = Σ rank_m(j) / 39   → pick the 6 highest scores</span>
+      Powerball = most frequent Powerball in the last 100 draws.</li>
+  </ul>
+  <h3>Line 2 – Random, less-picked</h3>
+  <p>6 random numbers, filtered: at least 2 numbers &gt; 31, no consecutive numbers, sum 100–150, 2–4 odd numbers.
+  This does not raise the chance of winning, but if it wins you are less likely to share the prize.</p>
+  <h3>Set of N lines (enter 1–20, default 1)</h3>
+  <p>Lines are chosen to share as few numbers as possible: the first 6 lines cover 36 different numbers, 8 lines cover all 40. Each line gets a different Powerball.
+  The chance that at least 1 line wins a prize comes from a Monte Carlo simulation of 200,000 draws:
+  <span class="f">P(≥1 winning line) = simulated draws with ≥1 line matching ≥3 numbers / 200,000</span>
+  Each line still has the same odds. The chance goes up because you buy more lines, not because the prediction is better.</p>
+  <h3>How is actual accuracy calculated?</h3>
+  <span class="f">% correct per draw  = main numbers matched / 6 × 100
+cumulative % correct = total matched / (6 × draws) × 100</span>
+  <p>The baseline is a random pick. From the hypergeometric distribution, a random pick matches on average
+  <span class="f">E = 6 × 6 / 40 = 0.9 numbers  →  0.9 / 6 = 15%
+P(match k) = C(6,k) · C(34,6−k) / C(40,6)</span>
+  Jackpot probability: <span class="f">1 / C(40,6) = 1 / 3,838,380   (with Powerball: × number of Powerball options)</span></p>
+  <h3>Tests run on 1,141 draws (2016–2026)</h3>
+  <p>Chi-square on frequencies (p = 0.32), Powerball (p = 0.64), the Markov matrix and autocorrelation all show the draws are
+  <b>random and independent</b>. A backtest of 9 methods on 841 past draws: none matched more numbers than a random pick.
+  That is why the app shows the real accuracy, so you can check it yourself.</p>
+  <p class="muted">Data source: lotteryextreme.com · Author: Johnny_Vu · v1.4</p>`,
+};
+
+const $ = s => document.querySelector(s);
+// Chay duoc ca /lotto lan /lotto/ (khong can dau / o cuoi dia chi)
+const API = location.pathname.endsWith("/") ? "api/" : location.pathname.split("/").pop() + "/api/";
+let lang = localStorage.getItem("lang") || "vi";
+if (!T[lang]) lang = "vi";
+let cache = null;
+let coverN = +localStorage.getItem("coverLines") || 1;
+function setCover(v) {
+  const max = (cache && cache.sum && cache.sum.cover && cache.sum.cover.max) || 20;
+  coverN = Math.min(max, Math.max(1, parseInt(v, 10) || 1));
+  localStorage.setItem("coverLines", coverN); render();
+}
+window.setCover = setCover;
+const t = k => T[lang][k];
+const ball = (n, cls = "") => `<span class="ball ${cls}">${n}</span>`;
+const fmtDate = s => { const [y, m, d] = s.split("-"); return lang === "vi" ? `${d}/${m}/${y}` : new Date(s + "T00:00:00").toLocaleDateString("en-NZ", {weekday:"short", day:"numeric", month:"short", year:"numeric"}); };
+const mName = k => t("methods")[k] || k;
+
+function setLang(l) {
+  lang = T[l] ? l : "vi"; localStorage.setItem("lang", lang);
+  if (window.AndroidApp) AndroidApp.saveLang(lang);
+  document.documentElement.lang = lang;
+  $("#lang-vi").classList.toggle("on", lang === "vi"); $("#lang-en").classList.toggle("on", lang === "en");
+  document.querySelectorAll("[data-i]").forEach(e => e.textContent = t(e.dataset.i));
+  $("#ticker").textContent = t("ticker");
+  $("#aboutBox").innerHTML = ABOUT[lang];
+  $("#note").innerHTML = t("note");
+  $("#footer").innerHTML = t("footer");
+  render();
+}
+function toggleAbout(show) {
+  const box = $("#aboutBox");
+  const on = show === undefined ? box.classList.contains("hidden") : show;
+  box.classList.toggle("hidden", !on);
+  if (on) box.scrollIntoView({ behavior: "smooth" });
+}
+window.setLang = setLang; window.toggleAbout = toggleAbout;
+
+function statBlock(title, s) {
+  if (!s) return `<div class="stat"><div class="k">${title}</div><div class="v">–</div><div class="k">${t("noData")}</div></div>`;
+  return `<div class="stat"><div class="k">${title}</div><div class="v">${s.accuracy_pct}%</div><div class="k">${t("statLine")(s)}</div></div>`;
+}
+
+function render() {
+  if (!cache) { $("#meta").textContent = t("loading"); return; }
+  if (cache.error) {
+    $("#meta").innerHTML = `<span class="err">${t("loadErr")}: ${cache.error}</span> <button class="retry" onclick="load()">${t("retry")}</button>`;
+    return;
+  }
+  const { sum, hist } = cache;
+  const when = sum.last_check ? new Date(sum.last_check).toLocaleString(lang === "vi" ? "vi-VN" : "en-NZ") : "…";
+  $("#meta").innerHTML = t("meta")(sum.total_draws, when) + (sum.last_error ? ` · <span class="err">${t("errorLabel")}: ${sum.last_error}</span>` : "");
+
+  const n = sum.next;
+  $("#next").innerHTML = `<h2>${t("nextTitle")(n.draw, fmtDate(n.date))}</h2>` + (n.lines.length ? n.lines.map(l =>
+    `<div class="row"><span class="label">${t("line")} ${l.line}: ${mName(l.method)}</span>${l.nums.map(x => ball(x)).join("")}${ball(l.pb, "pb")}</div>`).join("")
+    : `<div class="muted">${t("computing")}</div>`) + `<div class="muted">${t("pbRange")(n.pb_max)}</div>`;
+
+  const cv = sum.cover;
+  if (cv && cv.lines.length) {
+    const o = cv.odds[coverN], st = cv.stats[coverN];
+    const statBox = (title, x) => `<div class="stat"><div class="k">${title}</div><div class="v">${x ? x.prize_pct + "%" : "–"}</div><div class="k">${x ? t("coverStat")(x) : t("noData")}</div></div>`;
+    $("#cover").innerHTML = `<h2>${t("coverTitle")(coverN, n.draw)}</h2>
+      <div class="row"><label class="label" for="coverInput">${t("coverAsk")(cv.max)}</label>
+        <input id="coverInput" class="num" type="number" inputmode="numeric" min="1" max="${cv.max}" value="${coverN}" onchange="setCover(this.value)">
+        <button class="mini" onclick="setCover(${coverN} - 1)">−</button><button class="mini" onclick="setCover(${coverN} + 1)">+</button></div>
+      <div class="muted">${t("coverIntro")}</div>
+      ${cv.lines.slice(0, coverN).map((l, i) => `<div class="row"><span class="label">${t("line")} ${i + 1}</span>${l.nums.map(x => ball(x, "sm")).join("")}${ball(l.pb, "sm pb")}</div>`).join("")}
+      <div class="odds">
+        <div class="stat"><div class="k">${t("pAny3")(coverN)}</div><div class="v">${o.p_ge3}%</div><div class="k">${t("sims")}</div></div>
+        <div class="stat"><div class="k">${t("pAny4")(coverN)}</div><div class="v">${o.p_ge4}%</div></div>
+        ${coverN > 1 ? `<div class="stat"><div class="k">${t("pOne")}</div><div class="v">${cv.odds[1].p_ge3}%</div><div class="k">${t("times")((o.p_ge3 / cv.odds[1].p_ge3).toFixed(1))}</div></div>` : ""}
+      </div>
+      <div style="margin-top:8px"><b>${t("cost")(coverN)}</b> <span class="muted">${t("costNote")}</span></div>
+      <div style="margin-top:10px" class="k"><b>${t("coverReal")}</b></div>
+      <div class="grid" style="margin-top:6px">${statBox(t("live"), st.live)}${statBox(t("backtest"), st.backtest)}</div>`;
+  } else { $("#cover").innerHTML = ""; }
+
+  const L = sum.latest;
+  $("#latest").innerHTML = `<h2>${t("latestTitle")(L.draw, fmtDate(L.date))}</h2><div class="row">${L.nums.map(x => ball(x)).join("")}
+    <span class="muted">${t("bonus")}</span>${ball(L.bonus, "bonus")}<span class="muted">Powerball</span>${ball(L.pb, "pb")}</div>`;
+
+  $("#stats").innerHTML = `<h2>${t("statsTitle")}</h2>` + [1, 2].map(k => {
+    const s = sum.stats[k];
+    return `<div style="margin-bottom:10px"><b>${t("line")} ${k}: ${mName(s.method)}</b><div class="grid" style="margin-top:6px">
+      ${statBlock(t("live"), s.live)}${statBlock(t("backtest"), s.backtest)}</div></div>`;
+  }).join("") + `<div class="muted">${t("baseline")(sum.random_baseline)}</div>`;
+
+  $("#history").innerHTML = `<h2>${t("histTitle")}</h2>` + hist.map(h => {
+    const r = h.result;
+    return `<div class="hist-item">
+      <div><b>${t("draw")} ${h.draw}</b> · ${fmtDate(h.date)}${h.backtest ? `<span class="tag">${t("tagBack")}</span>` : `<span class="tag live">${t("tagLive")}</span>`}</div>
+      <div class="row"><span class="label">${t("result")}</span>${r.nums.map(x => ball(x, "sm")).join("")}${ball(r.bonus, "sm bonus")}${ball(r.pb, "sm pb")}</div>
+      ${h.lines.map(l => `<div class="row"><span class="label">${t("line")} ${l.line}</span>
+        ${l.nums.map(x => ball(x, "sm" + (r.nums.includes(x) ? " hit" : x === r.bonus ? " bonus" : ""))).join("")}
+        ${ball(l.pb, "sm pb" + (l.pb_hit ? "" : " miss"))}
+        <span class="pct${l.pct > 15 ? " good" : ""}">${l.hits}/6 = ${l.pct}%</span>
+        ${l.division ? `<span class="prize">🏆 ${t("div")(l.division)}${l.division === 1 && l.pb_hit ? " + Powerball" : ""}</span>` : ""}</div>`).join("")}
+      ${h.cover ? `<div class="cov-hist">${t("covHist")(Math.min(coverN, h.cover.length), h.cover[Math.min(coverN, h.cover.length) - 1])}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+async function load() {
+  try {
+    const [sum, hist] = await Promise.all([
+      fetch(API + "summary").then(r => r.json()), fetch(API + "history?limit=60").then(r => r.json())]);
+    if (!sum.latest) throw new Error(sum.detail || "no data");
+    cache = { sum, hist };
+  } catch (e) { cache = cache && !cache.error ? cache : { error: e.message }; }
+  render();
+}
+window.load = load;
+setLang(lang);
+if (location.hash === "#about") toggleAbout(true);
+load();
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>

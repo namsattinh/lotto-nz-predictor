@@ -1,0 +1,9 @@
+# Neu VM dung Caddy: them vao trong khoi nst-nasdaq-scanner.duckdns.org { ... } cua /etc/caddy/Caddyfile, roi: sudo systemctl reload caddy
+# Dia chi: https://nst-nasdaq-scanner.duckdns.org/lotto  (co hoac khong co dau / o cuoi deu chay)
+handle /lotto {
+    rewrite * /
+    reverse_proxy 127.0.0.1:8010
+}
+handle_path /lotto/* {
+    reverse_proxy 127.0.0.1:8010
+}
