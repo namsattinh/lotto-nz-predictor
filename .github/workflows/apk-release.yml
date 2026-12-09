@@ -1,0 +1,39 @@
+# Tu tao GitHub Release chua file APK moi khi server/static/LottoNZ.apk thay doi.
+# Link tai co dinh: https://github.com/namsattinh/lotto-nz-predictor/releases/latest/download/LottoNZ.apk
+name: APK release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/static/LottoNZ.apk
+      - .github/workflows/apk-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          APK=server/static/LottoNZ.apk
+          SUM=$(sha256sum "$APK" | cut -d' ' -f1)
+          TAG="apk-$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          NOTES="App Android cho https://nst-nasdaq-scanner.duckdns.org/lotto (luôn hiển thị bản web mới nhất).
+          Tác giả: Johnny_Vu
+          SHA-256: $SUM
+          Link tải cố định: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/LottoNZ.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "Lotto NZ Predictor – Android APK ($TAG)" \
+              --notes "$NOTES" --latest
+          fi
