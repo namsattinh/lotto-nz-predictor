@@ -327,3 +327,11 @@ def refresh(token: str = ""):
 @app.get("/")
 def index():
     return FileResponse(BASE / "static" / "index.html")
+
+
+@app.get("/LottoNZ.apk")
+def apk():
+    f = BASE / "static" / "LottoNZ.apk"
+    if not f.exists():
+        raise HTTPException(404, "APK chua co")
+    return FileResponse(f, media_type="application/vnd.android.package-archive", filename="LottoNZ.apk")
